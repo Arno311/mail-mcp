@@ -49,7 +49,13 @@ function safe<A>(fn: (args: A) => Promise<ToolResult>) {
     try {
       return await fn(args);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
+      const err = e as any;
+      const parts = [e instanceof Error ? e.message : String(e)];
+      if (err?.authenticationFailed) parts.push("authentification refusée (mot de passe incorrect ou mot de passe d'application requis)");
+      if (err?.responseText) parts.push(`réponse serveur : ${err.responseText}`);
+      if (err?.serverResponseCode) parts.push(`code : ${err.serverResponseCode}`);
+      if (err?.code && typeof err.code === "string") parts.push(`code réseau : ${err.code}`);
+      const msg = parts.join(" — ");
       return { content: [{ type: "text", text: `Erreur : ${msg}` }], isError: true };
     }
   };
