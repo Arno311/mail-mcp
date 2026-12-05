@@ -96,7 +96,7 @@ async function resolveAttachments(atts: AttachmentArg[] | undefined, defaultAcc?
       out.push({ filename: a.filename, content: a.text, contentType: a.content_type });
     } else if (a.url) {
       if (!a.url.startsWith("https://")) throw new Error(`URL non https refusée : ${a.url}`);
-      const res = await fetch(a.url);
+      const res = await fetch(a.url, { signal: AbortSignal.timeout(20_000) });
       if (!res.ok) throw new Error(`Téléchargement échoué (${res.status}) : ${a.url}`);
       const buf = Buffer.from(await res.arrayBuffer());
       if (buf.length > MAX_ATTACHMENT_BYTES) throw new Error(`Fichier trop gros : ${a.filename}`);
