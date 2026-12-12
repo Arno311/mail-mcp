@@ -60,3 +60,18 @@ npm run dev
 ```
 
 Serveurs prédéfinis : Infomaniak `mail.infomaniak.com`, Gmail `imap.gmail.com` / `smtp.gmail.com` — IMAP 993 SSL, SMTP 465 SSL.
+
+## Envois programmés (sans Claude, 0 token)
+
+`GET /api/cron/envois?key=<CRON_SECRET>` envoie **au plus un** mail programmé de l'onglet `Planning` de la feuille de prospection (statut « Programmé », heure atteinte, moins de 12 h de retard), puis met la feuille à jour (Planning : « Envoyé » + heure ; Feuille 1 : « Mail envoyé » + date).
+
+Règles appliquées à chaque appel : rien entre 22 h et 6 h (heure de Zurich) ni du 18 décembre au 5 janvier ; 90 s minimum entre deux mails ; 4 au plus en 3 h ; arrêt de 3 h après un refus ; contacts exclus refusés ; contrôle des retours d'erreur (mails non distribués) dans la boîte de réception, ligne passée en « Erreur ».
+
+Ajouter `&dry=1` pour voir ce qu'il ferait sans rien envoyer ni écrire.
+
+### Mise en place
+1. **Compte de service Google** : console.cloud.google.com › créer un projet › activer « Google Sheets API » › IAM › Comptes de service › créer › Clés › Ajouter une clé › JSON.
+2. **Partager la feuille** (bouton Partager) avec l'adresse `client_email` du compte de service, rôle Éditeur.
+3. **Vercel › Settings › Environment Variables** : `GOOGLE_SERVICE_ACCOUNT_JSON` (contenu du fichier JSON, une ligne) et `CRON_SECRET` (`openssl rand -hex 24`). Redeploy.
+4. **Test** : ouvrir `https://<projet>.vercel.app/api/cron/envois?key=<CRON_SECRET>&dry=1`.
+5. **Déclencheur** : sur cron-job.org (gratuit), créer une tâche toutes les 2 minutes vers `https://<projet>.vercel.app/api/cron/envois?key=<CRON_SECRET>`.
