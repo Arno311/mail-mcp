@@ -65,7 +65,7 @@ Serveurs prédéfinis : Infomaniak `mail.infomaniak.com`, Gmail `imap.gmail.com`
 
 `GET /api/cron/envois?key=<CRON_SECRET>` envoie **au plus un** mail programmé de l'onglet `Planning` de la feuille de prospection (statut « Programmé », heure atteinte, moins de 12 h de retard), puis met la feuille à jour (Planning : « Envoyé » + heure ; Feuille 1 : « Mail envoyé » + date).
 
-Règles appliquées à chaque appel : rien entre 22 h et 6 h (heure de Zurich) ni du 18 décembre au 5 janvier ; 90 s minimum entre deux mails ; 4 au plus en 3 h ; arrêt de 3 h après un refus ; contacts exclus refusés ; contrôle des retours d'erreur (mails non distribués) dans la boîte de réception, ligne passée en « Erreur ».
+Les règles sont **réglables** dans l'onglet `Réglages` de la feuille (lues à chaque appel, valeurs par défaut entre parenthèses) : `envois_actifs` (oui), `max_mails_par_session` (4), `duree_session_heures` (3), `ecart_minimum_secondes` (90), `pause_apres_refus_heures` (3), `heure_debut` (6) et `heure_fin` (22) à l'heure de Zurich, `treve_debut` (18.12) et `treve_fin` (05.01), `retard_max_heures` (12), `exclusions` (mots séparés par des virgules), `compte_expediteur` (pro). Les retours d'erreur (mails non distribués) sont contrôlés à chaque appel et la ligne passe en « Erreur ».
 
 Ajouter `&dry=1` pour voir ce qu'il ferait sans rien envoyer ni écrire.
 
